@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deviance Tracker</title>
+    <!-- Import the 'Plus Jakarta Sans' font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========================================
+        CSS Variables & Global Styles
+        ========================================
+        */
+        :root {
+            --page-bg-color: #000000;
+            --content-bg-color: #000000;
+            --text-color: #ffffff;
+            --muted-color: #888888;
+            --border-color: #333333;
+            --primary-color: #ffffff;
+            --success-color: #22c55e;
+            --danger-color: #ef4444;
+
+            /* Impact Level Colors */
+            --critical-color: #ef4444; /* Red */
+            --high-color: #f97316;     /* Orange */
+            --moderate-color: #facc15; /* Yellow */
+            --low-color: #22c55e;      /* Green */
+            --uncategorized-color: #888888; /* Gray */
+        }
+
+        html.light-mode {
+            --page-bg-color: #e9e9e9;
+            --content-bg-color: #ffffff;
+            --text-color: #000000;
+            --muted-color: #666666;
+            --border-color: #000000;
+            --primary-color: #000000;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html {
+            background-color: var(--page-bg-color);
+            transition: background-color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--content-bg-color);
+            color: var(--text-color);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 2rem;
+            padding: 2rem;
+            min-height: calc(100vh - 4rem);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            border: 2px solid var(--border-color);
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* ========================================
+        Header, Footer & Main Container
+        ========================================
+        */
+        .site-header, .site-footer {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+        .site-header {
+            padding-bottom: 1.5rem;
+            font-size: 0.9em;
+        }
+        .site-footer {
+            padding-top: 1.5rem;
+            font-size: 0.9em;
+            color: var(--muted-color);
+        }
+        .logo {
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--muted-color);
+        }
+        .theme-switcher {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        .theme-switcher:hover {
+            background-color: var(--text-color);
+            color: var(--page-bg-color);
+        }
+        html.light-mode .theme-switcher:hover {
+            color: var(--content-bg-color);
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            flex-grow: 1;
+        }
+
+        /* ========================================
+        Core UI Elements (Buttons, Inputs, Selectors)
+        ========================================
+        */
+        .btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--muted-color);
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.9em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn:hover {
+            background-color: var(--text-color);
+            border-color: var(--text-color);
+            color: var(--page-bg-color);
+        }
+        html.light-mode .btn {
+            border: 1px solid var(--text-color);
+            color: var(--text-color);
+        }
+        html.light-mode .btn:hover {
+            background-color: var(--text-color);
+            color: var(--content-bg-color);
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--page-bg-color);
+            border-color: var(--primary-color);
+        }
+        .btn-danger {
+            border-color: var(--danger-color);
+            color: var(--danger-color);
+        }
+        .btn-danger:hover {
+            background-color: var(--danger-color);
+            border-color: var(--danger-color);
+            color: var(--content-bg-color);
+        }
+
+        .input-section {
+            display: flex;
+            gap: 1rem;
+        }
+
+        #actionSelect {
+            flex-grow: 1;
+            background: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 0.8rem 1.2rem;
+            border-radius: 50px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.2s ease;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23888888%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.4-5.4-12.8z%22%2F%3E%3C%2Fsvg%3E');
+            background-repeat: no-repeat;
+            background-position: right 1.2rem center;
+            background-size: .65em auto;
+        }
+        html.light-mode #actionSelect {
+             background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.4-5.4-12.8z%22%2F%3E%3C%2Fsvg%3E');
+        }
+        #actionSelect:focus {
+            border-color: var(--primary-color);
+        }
+        /* FIX: Explicitly style dropdown options for visibility */
+        #actionSelect option {
+            background: var(--content-bg-color);
+            color: var(--text-color);
+        }
+
+
+        /* ========================================
+        Stats & Log Sections
+        ========================================
+        */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 2rem;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 16px;
+        }
+        .stat-card {
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        .stat-label {
+            font-size: 0.8em;
+            color: var(--muted-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 0.25rem;
+        }
+        .stat-breakdown {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0.5rem;
+        }
+        .stat-breakdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        .color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .log-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .log-entry {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            animation: fadeIn 0.5s ease forwards;
+            opacity: 0;
+            transition: border-color 0.3s ease;
+        }
+        .log-entry-color-bar {
+            width: 5px;
+            align-self: stretch;
+            border-radius: 3px;
+        }
+        .log-entry.Critical .log-entry-color-bar { background-color: var(--critical-color); }
+        .log-entry.High .log-entry-color-bar { background-color: var(--high-color); }
+        .log-entry.Moderate .log-entry-color-bar { background-color: var(--moderate-color); }
+        .log-entry.Low .log-entry-color-bar { background-color: var(--low-color); }
+        .log-entry.Uncategorized .log-entry-color-bar { background-color: var(--uncategorized-color); }
+        .log-content { flex-grow: 1; }
+        .log-action { font-weight: 700; font-size: 1.1rem; }
+        .log-correction { font-size: 0.9rem; color: var(--muted-color); margin: 0.5rem 0; }
+        .log-footer { display: flex; justify-content: space-between; align-items: center; color: var(--muted-color); font-size: 0.8rem; }
+        .log-level { font-weight: 500; }
+        .icon-btn {
+            background: none; border: none; padding: 0.25rem; cursor: pointer; color: var(--muted-color);
+            transition: color 0.2s ease, transform 0.2s ease; flex-shrink: 0;
+        }
+        .icon-btn:hover { color: var(--danger-color); transform: scale(1.1); }
+        .icon-btn svg { width: 18px; height: 18px; }
+
+        /* ========================================
+        Modals
+        ========================================
+        */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; z-index: 1000;
+        }
+        .modal-overlay.visible { opacity: 1; visibility: visible; }
+        .modal-content {
+            background: #111; padding: 2.5rem; border-radius: 16px; border: 1px solid var(--border-color);
+            transform: scale(0.9); transition: transform 0.3s ease; width: 90%; max-width: 800px;
+            max-height: 85vh; display: flex; flex-direction: column;
+        }
+        html.light-mode .modal-content { background: #f0f0f0; }
+        .modal-overlay.visible .modal-content { transform: scale(1); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-header h3 { margin: 0; font-size: 1.5em; }
+        .modal-body { overflow-y: auto; }
+        .modal-footer { margin-top: 1.5rem; text-align: right; }
+        #actionsTable { width: 100%; border-collapse: collapse; }
+        #actionsTable th, #actionsTable td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+        #actionsTable th { font-size: 0.8rem; color: var(--muted-color); text-transform: uppercase; letter-spacing: 1px; }
+        #actionsTable input, #actionsTable select {
+            width: 100%; background: transparent; color: var(--text-color); border: 1px solid var(--border-color);
+            padding: 0.6rem; border-radius: 8px; font-size: 0.9rem;
+        }
+        #actionsTable .btn-delete {
+            background: transparent; color: var(--danger-color); border: 1px solid var(--danger-color); border-radius: 50%;
+            width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        #actionsTable .btn-delete:hover { background-color: var(--danger-color); color: var(--content-bg-color); }
+
+        /* ========================================
+        Toast & Other Utilities
+        ========================================
+        */
+        #toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 2000; }
+        .toast {
+            background-color: var(--text-color); color: var(--page-bg-color); padding: 0.75rem 1.25rem;
+            border-radius: 50px; box-shadow: 0 4px 20px rgba(0,0,0,0.4); font-weight: 500;
+            animation: slideInUp 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInUp { from { transform: translateY(100px) scale(0.8); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="logo">Deviance</div>
+        <nav class="header-nav">
+            <span>A Minimalist Tracker</span>
+            <button class="theme-switcher" id="themeSwitcher" aria-label="Toggle theme">
+                <!-- SVG icon will be set by JS -->
+            </button>
+        </nav>
+    </header>
+
+    <div class="main-container">
+        <div class="input-section">
+            <select id="actionSelect"></select>
+            <button class="btn btn-primary" onclick="logDeviation()">Log</button>
+        </div>
+        
+        <div id="statsSection" class="stats-section"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin:0; font-size: 1.25rem; font-weight: 500;">Log</h3>
+            <button class="btn" onclick="openADB()">Manage DB</button>
+        </div>
+
+        <div id="logSection" class="log-section"></div>
+    </div>
+    
+    <footer class="site-footer">
+        <span></span>
+        <span>Track what matters.</span>
+    </footer>
+
+    <!-- Modals (ADB & Confirmation) -->
+    <div id="adbModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Action Database</h3>
+                <button class="btn" onclick="closeADB()">Done</button>
+            </div>
+            <div class="modal-body">
+                <table id="actionsTable">
+                    <thead>
+                        <tr>
+                            <th>Action Trigger</th>
+                            <th>Impact Level</th>
+                            <th>Correction Plan</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="actionsTableBody"></tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="addActionRow()">+ Add New</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <h3 id="confirmModalTitle" style="margin-top:0;"></h3>
+            <p id="confirmModalText" style="color: var(--muted-color); margin: 0 0 1.5rem 0; line-height: 1.5;"></p>
+            <div style="display: flex; gap: 1rem;">
+                <button id="confirmCancelBtn" class="btn" style="flex: 1;">Cancel</button>
+                <button id="confirmActionBtn" class="btn" style="flex: 1;"></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+<script>
+    // --- DOM Element Cache ---
+    const actionSelect = document.getElementById('actionSelect');
+    const statsSection = document.getElementById('statsSection');
+    const logSection = document.getElementById('logSection');
+    const adbModal = document.getElementById('adbModal');
+    const actionsTableBody = document.getElementById('actionsTableBody');
+    const toastContainer = document.getElementById('toast-container');
+    const confirmModal = document.getElementById('confirmModal');
+    const confirmModalTitle = document.getElementById('confirmModalTitle');
+    const confirmModalText = document.getElementById('confirmModalText');
+    const confirmCancelBtn = document.getElementById('confirmCancelBtn');
+    const confirmActionBtn = document.getElementById('confirmActionBtn');
+    const themeSwitcher = document.getElementById('themeSwitcher');
+
+    // --- DATABASE & STATE MANAGEMENT ---
+    const IMPACT_LEVELS = ['Critical', 'High', 'Moderate', 'Low'];
+    const defaultActionsDB = [
+        { id: 1, action: 'Morning workout', level: 'High', correction: 'Complete a 20-minute HIIT session in the evening.' },
+        { id: 2, action: 'Overslept', level: 'Moderate', correction: 'Set alarm 15 minutes earlier for tomorrow.' },
+        { id: 3, action: 'Ate junk food', level: 'Moderate', correction: 'Ensure the next two meals are strictly healthy.' },
+        { id: 4, action: 'Skipped meditation', level: 'Low', correction: 'Do a 5-minute breathing exercise before bed.' },
+    ];
+
+    let actionsDB = JSON.parse(localStorage.getItem('actionsDB')) || defaultActionsDB;
+    let deviationLog = JSON.parse(localStorage.getItem('deviationLog')) || [];
+
+    function saveActionsDB() { localStorage.setItem('actionsDB', JSON.stringify(actionsDB)); }
+    function saveDeviationLog() { localStorage.setItem('deviationLog', JSON.stringify(deviationLog)); }
+
+    // --- CORE APPLICATION LOGIC ---
+    function logDeviation() {
+        const selectedActionId = actionSelect.value;
+
+        if (!selectedActionId) {
+            showToast('Please select an action to log.');
+            return;
+        }
+
+        playLogSound();
+        const foundAction = actionsDB.find(dbAction => dbAction.id == selectedActionId);
+        
+        if (foundAction) {
+            deviationLog.unshift({
+                id: Date.now(),
+                action: foundAction.action,
+                level: foundAction.level,
+                correction: foundAction.correction,
+                timestamp: new Date().toISOString()
+            });
+
+            saveDeviationLog();
+            renderAll();
+            showToast('Deviation logged.');
+        }
+    }
+
+    function deleteLogEntry(logId) {
+        deviationLog = deviationLog.filter(log => log.id !== logId);
+        saveDeviationLog();
+        renderAll();
+        showToast('Log permanently deleted.');
+    }
+
+    // --- UI RENDERING FUNCTIONS ---
+    function renderAll() {
+        renderActionSelector();
+        renderLogs();
+        renderStats();
+    }
+
+    function renderActionSelector() {
+        actionSelect.innerHTML = `<option value="" disabled selected>Select an action...</option>`;
+        actionsDB.forEach(dbAction => {
+            const option = document.createElement('option');
+            option.value = dbAction.id;
+            option.textContent = dbAction.action;
+            actionSelect.appendChild(option);
+        });
+    }
+
+    function renderStats() {
+        const totalDeviations = deviationLog.length;
+        const levelCounts = deviationLog.reduce((acc, log) => { acc[log.level] = (acc[log.level] || 0) + 1; return acc; }, {});
+        let mostFrequentAction = 'N/A';
+        if (totalDeviations > 0) {
+            const actionCounts = deviationLog.reduce((acc, log) => { acc[log.action] = (acc[log.action] || 0) + 1; return acc; }, {});
+            mostFrequentAction = Object.keys(actionCounts).reduce((a, b) => actionCounts[a] > actionCounts[b] ? a : b);
+        }
+
+        statsSection.innerHTML = `
+            <div class="stat-card">
+                <div class="stat-value">${totalDeviations}</div>
+                <div class="stat-label">Total Deviations</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" style="font-size: 1.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${mostFrequentAction}</div>
+                <div class="stat-label">Most Frequent</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">
+                    <div class="stat-breakdown">
+                        ${IMPACT_LEVELS.map(level => `
+                            <div class="stat-breakdown-item">
+                                <div class="color-dot" style="background-color: var(--${level.toLowerCase()}-color);"></div>
+                                <span>${levelCounts[level] || 0}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="stat-label">Impact Breakdown</div>
+            </div>
+        `;
+    }
+
+    function renderLogs() {
+        logSection.innerHTML = deviationLog.length === 0 
+            ? `<div style="text-align:center; color: var(--muted-color); padding: 2rem; border: 1px dashed var(--border-color); border-radius: 12px;">No deviations logged.</div>`
+            : '';
+
+        deviationLog.forEach(log => {
+            const entryDiv = document.createElement('div');
+            entryDiv.className = `log-entry ${log.level}`;
+            const formattedTime = new Date(log.timestamp).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+            entryDiv.innerHTML = `
+                <div class="log-entry-color-bar"></div>
+                <div class="log-content">
+                    <div class="log-action">${log.action}</div>
+                    <div class="log-correction">${log.correction}</div>
+                    <div class="log-footer">
+                        <span class="log-level">${log.level} Impact</span>
+                        <span>${formattedTime}</span>
+                    </div>
+                </div>
+                <button class="icon-btn" onclick="requestDeleteLog(${log.id})" title="Delete Log">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+            `;
+            logSection.appendChild(entryDiv);
+        });
+    }
+    
+    function renderADB() {
+        actionsTableBody.innerHTML = '';
+        actionsDB.forEach((dbAction, index) => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td><input type="text" value="${dbAction.action}" onchange="updateAction(${index}, 'action', this.value)"></td>
+                <td><select onchange="updateAction(${index}, 'level', this.value)">${IMPACT_LEVELS.map(l => `<option value="${l}" ${dbAction.level === l ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+                <td><input type="text" value="${dbAction.correction}" onchange="updateAction(${index}, 'correction', this.value)"></td>
+                <td><button class="btn-delete" onclick="deleteAction(${index})"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></td>
+            `;
+            actionsTableBody.appendChild(row);
+        });
+    }
+
+    // --- ACTION DATABASE (ADB) MANAGEMENT ---
+    function addActionRow() {
+        actionsDB.push({ id: Date.now(), action: '', level: 'Moderate', correction: '' });
+        renderADB();
+        actionsTableBody.lastChild.querySelector('input').focus();
+    }
+    function updateAction(index, key, value) { actionsDB[index][key] = value; saveActionsDB(); showToast('Database updated.'); }
+    function deleteAction(index) { actionsDB.splice(index, 1); saveActionsDB(); renderADB(); showToast('Action deleted.'); }
+
+    // --- MODAL & TOAST CONTROLS ---
+    function openADB() { renderADB(); adbModal.classList.add('visible'); }
+    function closeADB() { adbModal.classList.remove('visible'); renderAll(); }
+    function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+        setTimeout(() => { toast.remove(); }, 3000);
+    }
+    let confirmCallback = null;
+    function showConfirmModal(title, text, confirmText, confirmClass, onConfirm) {
+        confirmModalTitle.textContent = title;
+        confirmModalText.innerHTML = text;
+        confirmActionBtn.textContent = confirmText;
+        confirmActionBtn.className = 'btn'; // Reset
+        if (confirmClass) confirmActionBtn.classList.add(confirmClass);
+        confirmModal.classList.add('visible');
+        confirmCallback = onConfirm;
+    }
+    function closeConfirmModal() { confirmModal.classList.remove('visible'); confirmCallback = null; }
+    function requestDeleteLog(logId) {
+        showConfirmModal('Delete Log?', 'This action is permanent and cannot be undone.', 'Delete', 'btn-danger', () => {
+            deleteLogEntry(logId);
+            closeConfirmModal();
+        });
+    }
+
+    // --- THEME SWITCHER ---
+    const sunIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+    const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+    
+    function setLightMode() {
+        document.documentElement.classList.add('light-mode');
+        themeSwitcher.innerHTML = moonIcon;
+        localStorage.setItem('theme', 'light');
+    }
+    function setDarkMode() {
+        document.documentElement.classList.remove('light-mode');
+        themeSwitcher.innerHTML = sunIcon;
+        localStorage.setItem('theme', 'dark');
+    }
+    themeSwitcher.addEventListener('click', () => {
+        if (document.documentElement.classList.contains('light-mode')) setDarkMode();
+        else setLightMode();
+    });
+
+    // --- SOUND EFFECTS ---
+    let audioCtx;
+    function playSound(notes, duration = 0.08, volume = 0.15) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let startTime = audioCtx.currentTime;
+        notes.forEach((note, i) => {
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(note, startTime + i * duration);
+            gainNode.gain.setValueAtTime(volume, startTime + i * duration);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, startTime + i * duration + duration);
+            oscillator.start(startTime + i * duration);
+            oscillator.stop(startTime + i * duration + duration);
+        });
+    }
+    function playLogSound() { playSound([440, 587.33]); }
+
+    // --- INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+        renderAll();
+        
+        // Load theme
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') setLightMode(); else setDarkMode();
+
+        // Event Listeners
+        adbModal.addEventListener('click', (e) => { if (e.target === e.currentTarget) closeADB(); });
+        confirmCancelBtn.addEventListener('click', closeConfirmModal);
+        confirmActionBtn.addEventListener('click', () => { if (typeof confirmCallback === 'function') confirmCallback(); });
+        confirmModal.addEventListener('click', (e) => { if(e.target === e.currentTarget) closeConfirmModal(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (adbModal.classList.contains('visible')) closeADB();
+                if (confirmModal.classList.contains('visible')) closeConfirmModal();
+            }
+        });
+    });
+</script>
+</body>
+</html>
+
